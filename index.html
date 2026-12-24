@@ -1,0 +1,336 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Tomato Live</title>
+<style>
+:root { --main: #aa00ff; --light: #e040fb; }
+body { font-family: Arial; background: #121212; color: white; text-align: center; margin: 0; padding: 20px; }
+h1 { color: var(--main); font-size: 44px; }
+h2 { color: var(--light); }
+.item { background: #1e1e1e; margin: 15px auto; padding: 20px; width: 340px; border-radius: 16px; border: 1px solid var(--main); overflow: hidden; }
+.foodImg { width: 100%; height: 190px; object-fit: cover; border-radius: 14px; margin-bottom: 10px; }
+button { background: var(--main); color: white; border: none; padding: 8px 14px; margin: 3px; border-radius: 20px; cursor: pointer; font-weight: bold; }
+.cancel { background: #424242; }
+.deleteBtn { background: #d50000; font-size: 12px; padding: 5px 10px; }
+.filter { background: #263238; border: 1px solid var(--light); }
+.heart { background: none; font-size: 22px; padding: 2px; }
+.star { background: none; font-size: 24px; padding: 1px; color: #ffcc80; }
+.qty { font-size: 20px; font-weight: bold; margin: 0 10px; color: var(--light); }
+#msg { font-weight: bold; color: #69f0ae; }
+#cart { background: #263238; margin: 15px auto; padding: 20px; width: 340px; border-radius: 16px; border: 2px solid var(--light); }
+#admin { background: #000; color: #ffcc80; margin: 15px auto; padding: 20px; width: 340px; border-radius: 16px; border: 1px solid #ffcc80; }
+#spinBox { background: #1e1e1e; margin: 15px auto; padding: 20px; width: 340px; border-radius: 16px; border: 2px dashed var(--light); }
+#wheel { font-size: 70px; display: inline-block; transition: transform 2s ease-out; }
+#bill { display: none; background: white; color: black; margin: 15px auto; padding: 20px; width: 300px; border-radius: 8px; text-align: left; font-family: monospace; }
+input, select { padding: 12px; margin: 5px; width: 280px; border-radius: 20px; border: 1px solid var(--main); text-align: center; background: #1e1e1e; color: white; }
+#sort { width: 200px; }
+.price { color: var(--light); font-weight: bold; font-size: 18px; }
+.veg { color: #69f0ae; font-weight: bold; }
+.nonveg { color: #ff5252; font-weight: bold; }
+#loginBox { position: fixed; inset: 0; background: rgba(0,0,0,0.92); display: none; align-items: center; justify-content: center; z-index: 99; }
+.loginCard { background: #1e1e1e; border: 2px solid var(--main); border-radius: 24px; padding: 35px 25px; width: 320px; }
+.chart { display: flex; align-items: flex-end; justify-content: center; gap: 10px; height: 140px; margin: 15px 0 5px; }
+.barWrap { text-align: center; font-size: 11px; color: #ffcc80; }
+.bar { background: linear-gradient(180deg,var(--light),var(--main)); width: 34px; border-radius: 8px 8px 0 0; margin: 0 auto 5px; }
+.orderCard { background: linear-gradient(145deg,#241033,#1a1a1a); margin: 18px auto; padding: 0; width: 360px; border-radius: 20px; border: 1px solid var(--main); overflow: hidden; text-align: left; box-shadow: 0 8px 24px rgba(170,0,255,0.25); }
+.orderHead { background: linear-gradient(90deg,var(--main),#6a00b8); padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; }
+.orderHead b { font-size: 19px; }
+.orderTotal { font-size: 20px; font-weight: bold; }
+.orderBody { padding: 16px 18px; }
+.badge { display: inline-block; padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; color: white; }
+.b-PLACED { background: #2962ff; }
+.b-PREPARING { background: #ff9100; }
+.b-READY { background: #00bfa5; }
+.b-DELIVERED { background: #00c853; }
+.b-CANCELLED { background: #d50000; }
+.orderItems { background: rgba(255,255,255,0.07); border-radius: 12px; padding: 12px 14px; margin: 12px 0; line-height: 1.7; }
+.orderMeta { color: #cfcfcf; font-size: 14px; line-height: 1.8; }
+.orderBtns { text-align: center; margin-top: 10px; }
+.timer { background: #263238; border: 1px dashed var(--light); border-radius: 12px; padding: 10px; text-align: center; font-weight: bold; color: #69f0ae; margin-top: 12px; }
+.track { background: #424242; height: 12px; border-radius: 10px; margin: 14px 0 6px; overflow: hidden; }
+.trackFill { background: linear-gradient(90deg,var(--main),#69f0ae); height: 100%; border-radius: 10px; transition: width 0.5s; }
+.trackText { font-size: 12px; color: #ffcc80; text-align: center; }
+</style>
+</head>
+<body>
+<div id="loginBox">
+<div class="loginCard">
+<h1>🍅</h1>
+<h2>Welcome to Tomato Live</h2>
+<input id="loginName" placeholder="Your name"><br>
+<input id="loginPhone" placeholder="Phone number"><br><br>
+<button onclick="login()">🔐 Login</button>
+<p id="loginMsg"></p>
+</div>
+</div>
+<h1>🍅 Tomato Live</h1>
+<p id="welcome"></p>
+<button class="cancel" onclick="logout()">Logout</button><br><br>
+<input id="search" placeholder="🔍 Search food..." oninput="showMenu()"><br>
+<button class="filter" onclick="setFilter('all')">All</button>
+<button class="filter" onclick="setFilter('veg')">🟢 Veg</button>
+<button class="filter" onclick="setFilter('nonveg')">🔴 Non-Veg</button>
+<button class="filter" onclick="toggleFav()">❤️ Favourites</button><br>
+<select id="sort" onchange="showMenu()">
+<option value="none">💰 Sort: Normal</option>
+<option value="low">Price: Low to High</option>
+<option value="high">Price: High to Low</option>
+</select>
+<p id="msg"></p>
+<div id="bill"></div>
+<div id="spinBox">
+<h3>🎡 Spin & Win</h3>
+<div id="wheel">🎡</div><br>
+<button onclick="spin()">SPIN</button>
+<p id="spinText">Spin and win a discount!</p>
+</div>
+<div id="menu"></div>
+<div id="cart">
+<h3>🛒 Cart</h3>
+<p id="cartText">Cart empty</p>
+<input id="coupon" placeholder="Coupon code (try FIRST50)" oninput="showCart()">
+<p id="discountText"></p>
+<p id="deliveryText"></p>
+<h3>Total: Rs. <span id="total">0</span></h3>
+<input id="name" placeholder="Your name"><br>
+<input id="phone" placeholder="Phone number"><br>
+<input id="address" placeholder="Delivery address"><br>
+<select id="payment"><option>Cash</option><option>UPI</option><option>Card</option></select><br>
+<button onclick="placeOrder()">Place Order</button>
+</div>
+<div id="admin">
+<h3>📊 Admin Dashboard</h3><p id="adminText">Loading...</p>
+<h3>📈 Sales Chart</h3>
+<div class="chart" id="chart"></div>
+<p style="font-size:12px">Last 7 orders</p>
+<h3>➕ Add Food</h3>
+<input id="foodName" placeholder="Food name"><br>
+<input id="foodPrice" placeholder="Price" type="number"><br>
+<input id="foodEmoji" placeholder="Emoji e.g. 🍰"><br>
+<select id="foodType"><option value="veg">🟢 Veg</option><option value="nonveg">🔴 Non-Veg</option></select><br>
+<button onclick="addFood()">Add Food</button>
+</div>
+<h2>🧾 Order History</h2>
+<div id="orders"></div>
+<script>
+let foods=[], qty=[]; const favs=new Set(); let filter="all", favOnly=false, allOrders=[], spinDiscount=0, spinDeg=0;
+const foodPhotos={
+ "Masala Dosa":"https://images.unsplash.com/photo-1630383249896-424e482df921?w=700",
+ "Idli":"https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=700",
+ "Chicken Biryani":"https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=700",
+ "Pizza":"https://images.unsplash.com/photo-1513104890138-7c749659a591?w=700",
+ "Burger":"https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=700",
+ "Noodles":"https://images.unsplash.com/photo-1585032226651-759b368d7246?w=700",
+ "Fried Rice":"https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=700",
+ "Orange Juice":"https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=700"
+};
+function checkLogin(){
+ const user=JSON.parse(localStorage.getItem("tomatoUser")||"null");
+ if(!user){document.getElementById("loginBox").style.display="flex";}
+ else{
+  document.getElementById("loginBox").style.display="none";
+  document.getElementById("welcome").innerText="👋 Hello, "+user.name+"!";
+  document.getElementById("name").value=user.name;
+  document.getElementById("phone").value=user.phone;
+ }
+}
+function login(){
+ const name=document.getElementById("loginName").value.trim();
+ const phone=document.getElementById("loginPhone").value.trim();
+ if(!name||!phone){document.getElementById("loginMsg").innerText="Enter name and phone!";return;}
+ localStorage.setItem("tomatoUser",JSON.stringify({name:name,phone:phone}));
+ checkLogin(); successSound();
+}
+function logout(){localStorage.removeItem("tomatoUser");checkLogin();}
+function beep(freq){
+ try{
+  const ctx=new (window.AudioContext||window.webkitAudioContext)();
+  const o=ctx.createOscillator(), g=ctx.createGain();
+  o.frequency.value=freq; o.connect(g); g.connect(ctx.destination);
+  g.gain.setValueAtTime(0.2,ctx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.4);
+  o.start(); o.stop(ctx.currentTime+0.4);
+ }catch(e){}
+}
+function successSound(){beep(880);setTimeout(()=>beep(1174),180);setTimeout(()=>beep(1568),360);}
+function spin(){
+ const prizes=[10,20,30,50,20,100,0,50];
+ const prize=prizes[Math.floor(Math.random()*prizes.length)];
+ spinDeg+=720+Math.floor(Math.random()*360);
+ document.getElementById("wheel").style.transform="rotate("+spinDeg+"deg)";
+ document.getElementById("spinText").innerText="Spinning... 🎡";
+ setTimeout(()=>{
+  spinDiscount=prize;
+  document.getElementById("spinText").innerText=prize>0?("🎉 You won Rs. "+prize+" discount! Check your cart"):("😅 No luck this time, spin again");
+  if(prize>0)successSound();
+  showCart();
+ },2000);
+}
+async function loadMenu(){
+ const res=await fetch("/api/menu"); foods=await res.json();
+ qty=foods.map((f,i)=>qty[i]||0); showMenu(); showCart();
+}
+async function addFood(){
+ const name=document.getElementById("foodName").value.trim();
+ const price=document.getElementById("foodPrice").value;
+ const emoji=document.getElementById("foodEmoji").value.trim()||"🍽️";
+ const type=document.getElementById("foodType").value;
+ if(!name||!price){document.getElementById("msg").innerText="Enter food name and price!";return;}
+ await fetch("/api/menu",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:name,price:price,emoji:emoji,type:type})});
+ document.getElementById("msg").innerText=emoji+" "+name+" added to menu!";
+ document.getElementById("foodName").value="";document.getElementById("foodPrice").value="";document.getElementById("foodEmoji").value="";
+ loadMenu();
+}
+async function deleteFood(i){
+ const name=foods[i].name;
+ if(!confirm("Delete "+name+"?"))return;
+ await fetch("/api/menu/"+encodeURIComponent(name),{method:"DELETE"});
+ document.getElementById("msg").innerText="🗑️ "+name+" deleted!";
+ qty=[]; loadMenu();
+}
+function setFilter(f){filter=f;favOnly=false;showMenu();}
+function toggleFav(){favOnly=!favOnly;showMenu();}
+function toggleHeart(i){favs.has(i)?favs.delete(i):favs.add(i);showMenu();}
+function showMenu(){
+ const q=document.getElementById("search").value.toLowerCase();
+ const sort=document.getElementById("sort").value;
+ let list=foods.map((f,i)=>i);
+ if(sort==="low")list.sort((a,b)=>foods[a].price-foods[b].price);
+ if(sort==="high")list.sort((a,b)=>foods[b].price-foods[a].price);
+ let html="";
+ list.forEach(i=>{
+  const f=foods[i];
+  if(!f.name.toLowerCase().includes(q))return;
+  if(favOnly&&!favs.has(i))return;
+  if(!favOnly&&filter!=="all"&&f.type!==filter)return;
+  const photo=foodPhotos[f.name]?"<img class='foodImg' src='"+foodPhotos[f.name]+"' onerror=\"this.style.display='none'\">":"";
+  html+="<div class='item'>"+photo+"<button class='heart' onclick='toggleHeart("+i+")'>"+(favs.has(i)?"❤️":"🤍")+"</button><h3>"+f.emoji+" "+f.name+"</h3><p class='"+f.type+"'>"+(f.type==="veg"?"🟢 Veg":"🔴 Non-Veg")+"</p><p class='price'>Rs. "+f.price+"</p><button onclick='change("+i+",-1)'>-</button><span class='qty' id='q"+i+"'>"+qty[i]+"</span><button onclick='change("+i+",1)'>+</button><br><button class='deleteBtn' onclick='deleteFood("+i+")'>🗑️ Delete</button></div>";
+ });
+ document.getElementById("menu").innerHTML=html||"<p>Food not found</p>";
+}
+function change(i,d){qty[i]=Math.max(0,qty[i]+d);document.getElementById("q"+i).innerText=qty[i];showCart();}
+function showCart(){
+ let subtotal=0,text="";
+ foods.forEach((f,i)=>{if(qty[i]>0){text+=f.name+" x "+qty[i]+" = Rs. "+(f.price*qty[i])+"<br>";subtotal+=f.price*qty[i];}});
+ let discount=0;
+ if(document.getElementById("coupon").value.trim().toUpperCase()==="FIRST50"&&subtotal>0)discount+=50;
+ if(spinDiscount>0&&subtotal>0)discount+=spinDiscount;
+ discount=Math.min(discount,subtotal);
+ let delivery=subtotal===0?0:(subtotal>=300?0:40);
+ document.getElementById("discountText").innerText=discount?("🎉 Discount: Rs. "+discount):"";
+ document.getElementById("deliveryText").innerText=subtotal===0?"":(delivery===0?"🛵 FREE Delivery!":"🛵 Delivery: Rs. 40 (FREE above Rs. 300)");
+ document.getElementById("cartText").innerHTML=text||"Cart empty";
+ document.getElementById("total").innerText=subtotal-discount+delivery;
+ return subtotal-discount+delivery;
+}
+async function placeOrder(){
+ const total=showCart();
+ const name=document.getElementById("name").value.trim();
+ const phone=document.getElementById("phone").value.trim();
+ const address=document.getElementById("address").value.trim();
+ const payment=document.getElementById("payment").value;
+ let items="";
+ foods.forEach((f,i)=>{if(qty[i]>0)items+=f.emoji+" "+f.name+" x "+qty[i]+"<br>";});
+ if(!items){document.getElementById("msg").innerText="Select food first!";return;}
+ if(!name||!phone||!address){document.getElementById("msg").innerText="Enter name, phone and address!";return;}
+ const res=await fetch("/api/orders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({total:total,items:items,name:name,phone:phone,address:address,payment:payment})});
+ const data=await res.json();
+ successSound();
+ document.getElementById("msg").innerText="🔔 Order "+data.id+" placed! Rs. "+total+" "+payment+" "+data.status;
+ const bill=document.getElementById("bill");
+ bill.style.display="block";
+ bill.innerHTML="<center><b>🍅 Tomato Live</b><br>🧾 BILL</center>--------------------------<br>Order: "+data.id+"<br>Time: "+data.time+"<br>Name: "+name+"<br>Phone: "+phone+"<br>Address: "+address+"<br>--------------------------<br>"+items+"--------------------------<br><b>Total: Rs. "+total+"</b><br>Payment: "+payment+"<br><center>Thank you! 🙏</center>";
+ qty=qty.map(()=>0);spinDiscount=0;showMenu();showCart();loadOrders();
+ window.scrollTo(0,0);
+}
+function reorder(id){
+ const o=allOrders.find(x=>x.id===id); if(!o)return;
+ qty=qty.map(()=>0);
+ (o.items||"").split("<br>").forEach(line=>{
+  foods.forEach((f,i)=>{
+   if(line.includes(f.name)){const m=line.match(/x\s*(\d+)/);qty[i]=m?parseInt(m[1]):1;}
+  });
+ });
+ showMenu();showCart();
+ document.getElementById("msg").innerText="🔁 Order "+id+" added to cart!";
+ document.getElementById("cart").scrollIntoView();
+}
+async function updateStatus(id,status){
+ await fetch("/api/orders/"+id,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({status:status})});
+ loadOrders();
+}
+async function rate(id,n){
+ await fetch("/api/orders/"+id,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({rating:n})});
+ loadOrders();
+}
+function trackBar(status){
+ if(status==="CANCELLED")return "<p class='trackText'>❌ Cancelled</p>";
+ const steps=["PLACED","PREPARING","READY","DELIVERED"];
+ const labels=["📝 Placed","👩‍🍳 Preparing","🛵 Ready","✅ Delivered"];
+ const idx=steps.indexOf(status);
+ const pct=(idx+1)*25;
+ return "<div class='track'><div class='trackFill' style='width:"+pct+"%'></div></div><p class='trackText'>"+labels.map((l,i)=>i<=idx?"<b>"+l+"</b>":l).join(" ➜ ")+"</p>";
+}
+function timerText(o){
+ if(o.status==="DELIVERED")return "✅ Delivered";
+ if(o.status==="CANCELLED")return "❌ Cancelled";
+ if(!o.placed_at)return "🛵 Delivery in 30 mins";
+ const left=30*60-(Math.floor(Date.now()/1000)-o.placed_at);
+ if(left<=0)return "🛵 Arriving now!";
+ const m=Math.floor(left/60), s=left%60;
+ return "🛵 Delivery in "+m+":"+(s<10?"0":"")+s;
+}
+function updateTimers(){
+ allOrders.forEach(o=>{
+  const el=document.getElementById("timer"+o.id);
+  if(el)el.innerText=timerText(o);
+ });
+}
+setInterval(updateTimers,1000);
+function showChart(data){
+ const last=data.slice(-7);
+ const max=Math.max(...last.map(o=>o.total),1);
+ document.getElementById("chart").innerHTML=last.map(o=>{
+  const h=Math.max(12,Math.round(o.total/max*110));
+  return "<div class='barWrap'><div>Rs."+o.total+"</div><div class='bar' style='height:"+h+"px'></div><div>#"+o.id+"</div></div>";
+ }).join("")||"<p>No sales yet</p>";
+}
+async function loadOrders(){
+ const res=await fetch("/api/orders");const data=await res.json();allOrders=data;let html="";
+ let collection=0,delivered=0,cancelled=0;
+ for(const o of [...data].reverse()){
+  if(o.status!=="CANCELLED")collection+=o.total;
+  if(o.status==="DELIVERED")delivered++;
+  if(o.status==="CANCELLED")cancelled++;
+  let stars="";
+  for(let n=1;n<=5;n++)stars+="<button class='star' onclick='rate("+o.id+", "+n+")'>"+(n<=(o.rating||0)?"★":"☆")+"</button>";
+  html+="<div class='orderCard'>"
+   +"<div class='orderHead'><b>🧾 Order #"+o.id+"</b><span class='orderTotal'>Rs. "+o.total+"</span></div>"
+   +"<div class='orderBody'>"
+   +"<span class='badge b-"+o.status+"'>"+o.status+"</span> <span class='orderMeta'>"+(o.time?"🕐 "+o.time:"")+"</span>"
+   +"<div class='orderItems'>"+(o.items||"No items")+"</div>"
+   +"<div class='orderMeta'>"
+   +(o.name?"👤 "+o.name+"<br>":"")
+   +(o.phone?"📞 "+o.phone+"<br>":"")
+   +(o.address?"📍 "+o.address+"<br>":"")
+   +(o.payment?"💳 "+o.payment:"")
+   +"</div>"
+   +"<div class='timer' id='timer"+o.id+"'>"+timerText(o)+"</div>"
+   +trackBar(o.status)
+   +"<div class='orderBtns'>"+stars+"<br>"
+   +"<button onclick='reorder("+o.id+")'>🔁 Order Again</button><br>"
+   +"<button onclick=\"updateStatus("+o.id+",'PREPARING')\">Preparing</button>"
+   +"<button onclick=\"updateStatus("+o.id+",'READY')\">Ready</button>"
+   +"<button onclick=\"updateStatus("+o.id+",'DELIVERED')\">Delivered</button>"
+   +"<button class='cancel' onclick=\"updateStatus("+o.id+",'CANCELLED')\">Cancel</button>"
+   +"</div></div></div>";
+ }
+ document.getElementById("orders").innerHTML=html||"<p>No orders yet</p>";
+ document.getElementById("adminText").innerHTML="Total Orders: <b>"+data.length+"</b><br>Total Collection: <b>Rs. "+collection+"</b><br>Delivered: <b>"+delivered+"</b> | Cancelled: <b>"+cancelled+"</b>";
+ showChart(data);
+}
+checkLogin();loadMenu();loadOrders();
+</script>
+</body>
+</html>
