@@ -30,3 +30,17 @@ Orders are saved in database, so they stay after restart.
 ## Run Locally
 pip install -r requirements.txt
 python app.py
+
+
+## Test Login
+No login required. Open the live link and place an order directly.
+
+## Feature Status
+Working: Menu, cart, order placement, order status, admin dashboard.
+Not included: Online payment, user login.
+
+## Screenshots
+See the live app link above for the working app.
+
+## AI Usage Log
+Used Meta AI to help plan the app, write code, and fix deployment errors. I tested the app and checked the orders and dashboard myself.
